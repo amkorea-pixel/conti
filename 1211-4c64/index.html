@@ -34,6 +34,9 @@
 a.tbtn{display:flex;align-items:center;text-decoration:none}.tbtn.wait{pointer-events:none}.tbtn.wait::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--acc);animation:spin .8s linear infinite}
 /* 맨 아래에 늘 떠 있는 줄: 악보 PDF 받기 · 유튜브 연속 듣기 반반 (12-09 조엘님: 제목 아래에 있던 것을 "맨 아래에 볼 수 있으면 되겠다. 반반 나눠서") */
 .dock .btns{max-width:688px;margin:0 auto;grid-template-columns:repeat(2,minmax(0,1fr))}.dock .btn{max-width:none;margin:0;font-size:16px;padding:4px 8px}
+/* '악보 PDF 받기'를 누르면 그 단추 위에 뜨는 칸: A4 한 장에 1곡 · 2곡 · 4곡 */
+.dock .btns{position:relative}.pdfm{position:absolute;left:0;bottom:calc(100% + 8px);width:calc(50% - 4px);display:grid;gap:6px;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.45)}.pdfm[hidden]{display:none}
+.pdfm p{margin:0 2px 2px;color:var(--mut);font-size:13px;line-height:1.4}.dock .pdfm a{max-width:none;margin:0;min-height:44px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-weight:600}.dock .pdfm a.wait{color:var(--mut);pointer-events:none}
 /* 이어 부르는 곡들(같은 묶음)은 번호 앞의 가는 회색 줄로 이어 보인다 — 있는 듯 없는 듯하게.
    (12-09 조엘님: 처음에 그려 보인 대로 곡 이름 옆에 주황 꺾쇠를 넣었더니 "너무 보기 안 좋다 … 자연스레 있는 듯 없는 듯" → "숫자 앞에다가 연결하는 게 낫나")
    첫 곡의 번호 높이에서 끝 곡의 번호 높이까지. 자리는 줄의 위에서부터 잰다 (곡 이름이 두 줄로 넘어가도 번호는 첫 줄에 있다). */
@@ -66,6 +69,40 @@ body.admin .res.yt.none{pointer-events:auto}.ytc:not(.all) p.more{display:none}/
 .ysave{display:none;max-width:688px;margin:0 auto;gap:8px}.yedit .ysave{display:flex}.yedit .dock>.btns,.yedit .tools,.yedit .yin>button{display:none}.yedit .yin{grid-template-columns:minmax(0,1fr)}
 .ysave button{min-height:52px;border-radius:14px;font:700 16px Pretendard,sans-serif;cursor:pointer}.ysave .ok{flex:1;border:0;background:var(--ink);color:var(--bg)}.ysave .ok:disabled{opacity:.5}.ysave .no{padding:0 22px;border:1.5px solid var(--line);background:var(--bg);color:var(--mut)}
 .grp.merged.hasmed .card .yin{display:none}/* 메들리 영상을 건 묶음: 곡마다의 고르는 칸은 접는다 */
+/* ── 한 목록 (12-10 조엘님: "이거 그냥 이 페이지 안에 다 넣어도 될 것 같거든. 송폼, 악보, 유튜브") ──
+   맨 위 카드 안의 곡 목록이 곧 전부다: 한 줄에 번호 · 키 · 곡 이름 · [악보][유튜브], 그 아랫줄에 곡 구성. 예전의 곡마다 큰 카드(.card)와 색 칩(.form)은 이 목록의 줄로 눌러 그린다
+   (틀 · 이름은 그대로라 conti_page.js 의 유튜브 바꾸기 · 메들리가 그대로 돈다). 메들리로 합치기 · 메들리 영상 넣기는 '유튜브 주소 바꾸기'를 켰을 때만 보인다. */
+.rows{margin-top:14px;border-top:1px solid var(--line)}
+.rows .run,.rows .grp.merged,.rows .grp.merged .run{background:none;border:0;border-radius:0;padding:0;margin:0}
+.rows .card,.rows .run .card,.rows .grp.merged .card{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 2px;margin:0}
+.rows .run .card+.card,.rows .grp.merged .card+.card,.rows .grp.merged .run+.card,.rows .grp.merged .card+.run,.rows .grp.merged .run+.run{margin-top:0}
+/* 첫 줄: 번호 · 키 · 곡 이름 | 악보 · 유튜브 — 아랫줄: 곡 구성 (색 칩과 화살표 — 진행 순서가 한눈에 보이게) */
+.rows .shd{margin:0;align-items:center;gap:6px 10px}
+.rows .card h3{flex:1 1 0%;font-size:16px;font-weight:600;line-height:1.4;gap:0!important;padding-top:0}/* 이름이 길면 이름이 줄을 바꾼다 (단추는 첫 줄 오른쪽에 그대로) */
+.rows .card h3 b{flex:none;min-width:20px;margin-right:10px;font-size:16px;font-weight:500}.rows .card h3 .k{flex:none;min-width:30px;margin-right:8px}
+.rows .shd .res,.rows .shd .ed{min-height:36px;padding:0 12px;font-size:14px}
+.rows .form{gap:4px;border:0;border-radius:8px;padding:3px 6px;margin:5px 0 0 56px}
+.rows .chip{font-size:13px;line-height:1.35;padding:2px 8px;border-radius:7px}.rows .arr{font-size:12px}.rows .form .muted{font-size:13px}
+body.admin .rows .form{cursor:text}body.admin .rows .form:hover{background:var(--bg);box-shadow:0 0 0 1.5px var(--line)}
+/* 관리자가 칩을 눌렀을 때만 글자로 고치는 칸이 보인다 */
+.rows .fe{display:none;margin:5px 0 0 56px;padding:4px 8px;font-style:normal;color:var(--ink);font-size:15px;line-height:1.45;background:var(--bg);box-shadow:0 0 0 1.5px var(--line)}
+.rows .song.fe-on .form{display:none}.rows .song.fe-on .fe{display:block}
+@media(max-width:480px){.rows .form,.rows .fe{margin-left:24px}}
+.rows .gsep{height:14px}
+.rows .lead{margin:0 2px;padding-top:2px;font-size:13px}
+/* 이어 부르는 곡들(같은 묶음): 번호 앞의 가는 회색 줄로 이어 보인다 — 있는 듯 없는 듯하게. 첫 곡(gs)의 번호 높이에서 끝 곡(ge)의 번호 높이까지
+   (자리는 줄의 위에서부터 잰다 — 번호는 늘 첫 줄에 있다). 묶음 가운데에 낀 '함께 든 영상' 줄(.ryt.mid)에도 줄이 이어진다 */
+.rows .card.gs,.rows .card.gm,.rows .card.ge,.rows .ryt.mid{position:relative}
+.rows .card.gs::before,.rows .card.gm::before,.rows .card.ge::before,.rows .ryt.mid::after{content:"";position:absolute;left:-10px;top:0;bottom:-1px;width:5px;border:0 solid var(--mut);border-left-width:1px;opacity:.55}
+.rows .card.gs::before{top:28px;border-top-width:1px}.rows .card.ge::before{bottom:auto;height:29px;border-bottom-width:1px}
+body:not(.admin) .fe{cursor:default}body:not(.admin) .fe:hover{background:none;box-shadow:none}
+/* 묶음의 메들리 영상 · 이어진 곡들이 함께 든 영상: 그 곡들 아래에 작은 단추 하나 */
+.rows .gyt,.rows .ryt{margin:0}.rows .ryt,.rows .grp.merged.hasmed .gyt{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.rows .ryt::before,.rows .grp.merged.hasmed .gyt::before{content:"위의 곡들이 함께 든 영상";margin-right:auto;padding-left:62px;color:var(--mut);font-size:13px}
+.rows .ryt .res,.rows .gyt .res,.rows .gyt .ed{min-height:36px;padding:0 12px;border-radius:10px;font-size:14px}.rows .gyt .ytrow{display:flex;gap:6px}
+body:not(.yedit) .rows .mgbtn,body:not(.yedit) .rows .addmed{display:none}.rows .mgbtn,.rows .addmed{margin:8px 2px 8px auto;min-height:34px;font-size:13px}
+.rows .edrow{margin-top:6px}.rows .yin{margin:8px 0 4px}
+@media(max-width:480px){.rows .ryt::before,.rows .grp.merged.hasmed .gyt::before{padding-left:0}.rows .shd .res,.rows .shd .ed{padding:0 10px}}
 </style></head><body><div class="wrap">
 <header class="hd"><h1>261211 찬양 콘티</h1><p>13곡</p>
 <p class="nlab">콘티 소개</p><p class="note">왕이신 주님을 높이며 이곳에 임재하시길 구하고, 오직 예수로 충만하여 삶의 모든 자리에서 주님의 것임을 선포합니다. 자격 없는 우리를 사랑한다 부르시는 주님께 주님의 기쁨이 되기 원한다고 고백합니다.</p>
@@ -99,7 +136,7 @@ body.admin .res.yt.none{pointer-events:auto}.ytc:not(.all) p.more{display:none}/
 <div class="form" id="f12"><span class="chip c">C<i>×2</i></span><span class="arr">→</span><span class="chip v">V1</span><span class="arr">→</span><span class="chip c">C</span><span class="arr">→</span><span class="chip v">V2</span><span class="arr">→</span><span class="chip c">C<i>×2</i></span></div></section></article><div class="gyt"><div class="ytrow"><a class="res yt none" data-yk="g6" data-vid="" href="https://www.youtube.com/watch?v=" target="_blank" rel="noopener">유튜브</a></div></div><button class="mgbtn" type="button" data-g="6">메들리로 합치기</button></div></main>
 <div class="dock"><div class="btns"><a class="btn p" href="conti.pdf" download="261211 찬양 콘티 악보.pdf">악보 PDF 받기</a><a class="btn" id="allyt" href="https://www.youtube.com/watch_videos?video_ids=t_HiFbxqmEI,TKSS0P4H2zQ,eX-KRtn8Dnc,3gF_odzDqls,_17WMm_YEh4,bBsVACE3tkQ,7i4HqI-2brE,DtC1remjCCg,Qek0xGCTCIc,4IsTIbAa4fQ,ACY3v8-UA4c" target="_blank" rel="noopener">유튜브 연속 듣기</a></div></div>
 <div class="mod" id="mod" role="dialog" aria-modal="true"><header><span id="mt"></span><button id="mx" aria-label="닫기">닫기</button></header><div class="sc"><div class="sh" id="msh"><p class="sl" id="ml"></p><p class="sf" id="mf"></p><img id="mi" alt="악보"></div><div id="mall"></div></div></div>
-</div><script>window.CONTI={"id": "4c641096", "admin": false, "at": 1796894614}</script><script>/* 콘티 페이지 (팀원에게 보내는 페이지와, 관리자가 프로그램 안에서 여는 페이지가 같이 쓴다 — core/conti.py 의 page 가 끼워 넣는다).
+</div><script>window.CONTI={"id": "4c641096", "admin": false, "at": 1796895668, "subs": {"href": "subs.proBundle", "name": "20261211 준비찬양.proBundle"}}</script><script>/* 콘티 페이지 (팀원에게 보내는 페이지와, 관리자가 프로그램 안에서 여는 페이지가 같이 쓴다 — core/conti.py 의 page 가 끼워 넣는다).
    모양과 움직임은 conti_handoff/page.py · page_extra.js 그대로다 (조엘님이 하나하나 정한 것). 달라진 것은 저장하는 곳뿐:
    예전에는 브라우저마다 따로 적어 두어서(localStorage) 관리자가 바꾼 유튜브 · 곡 구성이 팀원에게 안 보였다 →
    이제 관리자(window.CONTI.admin)가 고치면 프로그램에 적고(CONTI.api), '다시 올리기'를 하면 보내는 페이지에 그대로 들어간다.
@@ -181,11 +218,18 @@ if (admin) $$('.fe').forEach(el => {      // 목록의 곡 구성 글자를 직�
     if (b) b.dataset.f = first + labelOf(el.textContent);
   };
   let kept = normForm(el.textContent);
+  const song = el.closest('.song');
+  if (f && song) f.addEventListener('click', () => {      // 칩을 누르면 글자로 고치는 칸이 열린다 (칸을 벗어나면 다시 칩)
+    song.classList.add('fe-on'); el.focus();
+    const r = document.createRange(); r.selectNodeContents(el); r.collapse(false);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  });
   el.addEventListener('input', apply);
   el.addEventListener('blur', () => {
     const n = normForm(el.textContent);
     el.textContent = packForm(n);
     apply();
+    if (song) song.classList.remove('fe-on');
     if (n !== kept) { kept = n; send({ form: { i: +el.dataset.i, text: n } }); }
   });
   el.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); el.blur(); } });
@@ -292,8 +336,65 @@ if (!admin) shareBtn = tbtn('공유 링크 복사', () => {
 });
 if (shareBtn) shareBtn.id = 'share';
 tbtn('악보 전체 보기', showAll);
-/* 자막 받기: 프로프리젠터에 넣을 자막 묶음 — 만든 사람이 자막을 받아 본 뒤에만 생긴다 (12-10 조엘님: "내가 자막받기를 클릭해서 다운로드가 되면 … 자막받기 버튼이 활성화가 되어서") */
-if (C.subs) { const a = document.createElement('a'); a.className = 'tbtn'; a.textContent = '자막 받기'; a.href = C.subs.href; a.download = C.subs.name; tools.appendChild(a); }
+/* 악보 PDF 받기: 누르면 A4 한 장에 몇 곡씩 받을지 고르는 칸이 단추 위에 뜬다 (한 장에 1곡 · 2곡 · 4곡 — 12-10 조엘님: "선택할 수 있게 하기").
+   보내는 페이지는 같이 올려 둔 파일을 그대로 받고, 관리자 페이지는 프로그램이 그때 만들어 준다 (한 곡 · 네 곡짜리는 처음 받을 때 몇십 초 — '만드는 중'으로 보인다). */
+const pbtn = $('.btns a.p');
+if (pbtn && C.pdfs) {
+  const menu = document.createElement('div');
+  menu.className = 'pdfm'; menu.hidden = true;
+  menu.innerHTML = '<p>A4 한 장에 몇 곡씩 받을까요?</p>' + C.pdfs.map((x, i) => `<a href="${esc(x.href)}" download="${esc(x.name)}" data-i="${i}">${esc(x.word)}</a>`).join('');
+  pbtn.parentElement.appendChild(menu);
+  pbtn.addEventListener('click', ev => { ev.preventDefault(); menu.hidden = !menu.hidden; });
+  document.addEventListener('click', ev => { if (!menu.hidden && !ev.target.closest('.pdfm, .btns a.p')) menu.hidden = true; });
+  menu.addEventListener('click', ev => {
+    const a = ev.target.closest('a');
+    if (!a) return;
+    if (!admin) { setTimeout(() => { menu.hidden = true; }, 100); return; }
+    ev.preventDefault();
+    if (a.classList.contains('wait')) return;
+    const word = a.textContent, x = C.pdfs[+a.dataset.i];
+    a.classList.add('wait'); a.textContent = word + ' — 만드는 중';
+    fetch(x.href).then(r => r.ok ? r.blob() : r.json().catch(() => ({})).then(j => { throw new Error(j.detail || 'PDF 를 만들지 못했어요.'); }))
+      .then(b => {
+        const u = URL.createObjectURL(b), d = document.createElement('a');
+        d.href = u; d.download = x.name; document.body.appendChild(d); d.click(); d.remove();
+        setTimeout(() => URL.revokeObjectURL(u), 10000); menu.hidden = true;
+      })
+      .catch(e => alert(e.message)).then(() => { a.classList.remove('wait'); a.textContent = word; });
+  });
+}
+
+/* 자막 받기: 프로프리젠터에 넣을 자막 묶음 (12-10 조엘님: "내가 자막받기를 클릭해서 다운로드가 되면 … 자막받기 버튼이 활성화가 되어서" · "여기 자막 다운로드 버튼도 있으면 좋겠다").
+   관리자 페이지에는 늘 있다 — 만들어 둔 자막이 없거나 그 뒤에 고친 것이 있으면 누를 때 만들어서(읽어 둔 악보는 바로, 처음 읽는 악보는 한 곡에 1~5분) 받는다.
+   보내는 페이지에는 관리자가 받아 본 자막이 같이 올라와 있을 때만 생긴다 (C.subs). */
+if (C.subs || admin) {
+  const a = document.createElement('a'), idle = () => { a.classList.remove('wait'); a.textContent = '자막 받기'; };
+  a.className = 'tbtn'; a.textContent = '자막 받기'; a.href = C.subs ? C.subs.href : '#';
+  if (C.subs) a.download = C.subs.name;
+  tools.appendChild(a);
+  if (admin) a.addEventListener('click', ev => {
+    ev.preventDefault();
+    if (a.classList.contains('wait')) return;
+    const J = r => r.json().catch(() => ({})).then(j => { if (!r.ok) throw new Error(j.detail || '자막을 만들지 못했어요.'); return j; });
+    const get = name => {      // 받는다 (받아 본 것으로 적힌다 → 올려 둔 공유 페이지는 '고친 것 다시 올리기'가 된다)
+      const x = document.createElement('a');
+      x.href = C.api + '/subs/file?got=1'; x.download = name; document.body.appendChild(x); x.click(); x.remove();
+      idle(); setTimeout(onEdit, 800);
+    };
+    const watch = () => fetch(C.api).then(J).then(v => {
+      if (v.job && v.job.state === 'run') { a.textContent = `자막 만드는 중 ${v.job.pct || 0}%`; return new Promise(r => setTimeout(r, 1500)).then(watch); }
+      if (v.job && v.job.state === 'error') throw new Error(v.job.msg);
+      if (!v.subs || !v.subs.file) throw new Error('자막을 만들지 못했어요.');
+      get(v.subs.file);
+    });
+    a.classList.add('wait');
+    fetch(C.api).then(J).then(v => {
+      if (v.subs && v.subs.file && !v.subs.stale) return get(v.subs.file);
+      a.textContent = '자막 만드는 중';
+      return fetch(C.api + '/subs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(J).then(watch);
+    }).catch(e => { idle(); alert(e.message); });
+  });
+}
 
 if (!admin) return;
 
@@ -473,7 +574,8 @@ if (C.ready) tools.prepend(shareBtn = tbtn(shareWord(), () => {
   copy(C.share).then(() => copied(shareBtn, shareWord), () => prompt('이 글을 복사해 보내세요', C.share));
 }));
 if (shareBtn) shareBtn.id = 'share';
-tools.prepend(tbtn('유튜브 주소 바꾸기', () => edit(true)));
+// '유튜브 주소 바꾸기' 단추는 뺐다 (12-10 조엘님: "유튜브는 여기서(만드는 화면) 세팅을 하려고" · 이 단추를 짚으며 "이건 없애줘") — 영상은 만드는 화면에서 썸네일을 보고 고른다.
+// 그래서 주소 바꾸기 모드(edit · 메들리로 합치기 · 메들리 영상 넣기)는 지금 켤 길이 없다. 영상을 못 찾은 곡의 흐린 '유튜브'를 눌러 바로 넣는 것은 그대로 된다.
 const dock = $('.dock');
 if (dock) dock.appendChild(bar);
 onEdit = () => { if (shared === 'ok') { shared = 'behind'; if (shareBtn && !shareBtn.disabled) shareBtn.textContent = shareWord(); } };
