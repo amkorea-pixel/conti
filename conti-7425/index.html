@@ -1,0 +1,612 @@
+<!DOCTYPE html><html lang="ko" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark">
+<title>찬양 콘티</title>
+<style>
+/* VOICE: 예배 준비용 차분한 도구 · IDEA: 예배 순서지/세트리스트 · PICTURE: 곡 카드 목록 자체
+   COLOUR: 밤 예배당 짙은 남색 바탕, 따뜻한 촛불색 강조, 구성 칩은 V 파랑·C 보라 · TYPE: Pretendard · LAYOUT: 한 칼럼, 상단 플레이리스트 */
+@import url("https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css");
+:root{color-scheme:light dark;--bg:light-dark(#f3f2ef,#15171c);--card:light-dark(#fff,#1f2229);--line:light-dark(#e2e0da,#2e323b);--ink:light-dark(#1b1d22,#eceef2);--mut:light-dark(#6b6f78,#9096a1);--acc:#e9a23b;--v:light-dark(#2f5fb3,#8fb4ff);--c:light-dark(#7a3fb0,#d2a6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 110px}a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hd{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}.hd h1{font-size:clamp(26px,6vw,36px);line-height:1.1;margin:0 0 6px}.hd p{margin:0;color:var(--mut)}
+#ttl{outline:none;border-radius:8px;padding:2px 6px;margin:-2px -6px 4px;cursor:text}#ttl:hover,#ttl:focus{background:var(--bg);box-shadow:0 0 0 1.5px var(--line)}/* 관리자: 제목을 눌러서 고친다 (자리 · 크기는 그대로) */
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:var(--bg);border:1px solid var(--line);text-decoration:none;font-weight:600;font-size:15px;text-align:center;padding:4px}
+@media(max-width:420px){.btns{grid-template-columns:1fr}}
+.pl{list-style:none;margin:12px 0 0;padding:0}.pl li{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}.pl a{display:flex;align-items:baseline;text-decoration:none;font-weight:600}.pl b{color:var(--mut);margin-right:10px;font-weight:500}.pl li.gh{border-bottom:0;border-top:0;margin-top:0;padding:6px 0 0;justify-content:flex-end;min-height:0;font-size:14px}.pl li.gh.first{border-top:0;margin-top:0}.pl .ml{font-size:14px;text-decoration:underline}.fe{outline:none;border-radius:6px;padding:2px 6px;cursor:text;min-width:2em}.fe:hover,.fe:focus{background:var(--bg);box-shadow:0 0 0 1.5px var(--line)}.pl em{font-style:normal;color:var(--mut);font-size:14px;white-space:nowrap}
+.k{display:inline-block;min-width:30px;margin-right:8px;color:var(--acc);font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px;scroll-margin-top:12px}.song{scroll-margin-top:12px}.mtag{margin:0 0 10px;color:var(--acc);font-weight:700;font-size:14px}hr.in{border:0;border-top:1px dashed var(--line);margin:20px 0}.mrs{margin-top:18px}.card h3{display:flex;align-items:baseline;gap:10px;font-size:22px;line-height:1.3;margin:0 0 14px}.card h3 b{color:var(--mut);font-weight:600;font-size:22px;min-width:16px}.card h3 .k{margin:0;min-width:26px}
+.lbl{margin:0 0 6px;color:var(--mut);font-size:14px}.form{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:14px}
+.chip{font-weight:700;border-radius:8px;padding:5px 11px;border:1.5px solid currentColor}.chip.v{color:var(--v)}.chip.c{color:var(--c)}.chip.b{color:var(--acc)}.chip i{font-style:normal;font-size:inherit;font-weight:700;margin-left:1px}.arr{color:var(--mut)}
+.rs{display:grid;gap:8px}.res{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px Pretendard,sans-serif;text-decoration:none;cursor:pointer}.res{position:relative}.res.off{color:var(--mut);cursor:default}.res:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.muted{color:var(--mut)}.grp.merged{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}.grp.merged .card{background:none;border:0;padding:0;margin:0;border-radius:0}.grp.merged .card+.card{margin-top:28px}.grp.merged.hasmed .card .ytrow{display:none}.grp:not(.merged) .gyt,.grp.merged:not(.hasmed) .gyt .ytrow,.grp.hasmed .addmed{display:none}.addmed{display:block;margin:0 auto;min-height:40px;padding:0 16px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--mut);font:500 14px Pretendard,sans-serif;cursor:pointer}.gyt{margin-top:18px}.mgbtn{display:block;margin:10px auto 0;min-height:40px;padding:0 16px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--mut);font:500 14px Pretendard,sans-serif;cursor:pointer}.ytrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.ed{min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mut);font:500 14px Pretendard,sans-serif;cursor:pointer}.yin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}.yin input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px Pretendard,sans-serif;padding:0 12px}.yin button{min-height:44px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:700;padding:0 16px}.medley{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:14px}.gsep{height:14px}.shd{display:flex;align-items:flex-start;gap:10px;margin:0 0 14px}.shd h3{flex:1 1 auto;min-width:0;margin:0!important;padding-top:4px;word-break:keep-all;gap:8px!important}.edrow{display:flex;justify-content:flex-end;margin-top:8px}.ytc{grid-column:1/-1;display:grid;gap:6px}.ytc p{margin:4px 0 0;font-size:13px;color:var(--mut)}.ytc button{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:2px 10px;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px Pretendard,sans-serif;cursor:pointer}.ytc button img{grid-row:1/3;width:96px;height:54px;object-fit:cover;border-radius:6px;background:var(--line)}.ytc button span{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;align-self:end}.ytc button small{grid-column:2/-1;align-self:start;color:var(--mut);font-size:12px}.ytc button b{font-weight:600;color:var(--mut);font-size:13px;white-space:nowrap}.ytc:not(.all) button.more{display:none}.ytc button.ytmore{display:block;text-align:center;padding:0;min-height:40px;border-style:dashed;background:transparent;color:var(--mut);font-size:13px}.ytc button.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.ed.sm{min-height:32px;padding:0 4px;border:0;font-size:13px;text-decoration:underline;text-underline-offset:3px}.grp.merged.hasmed .card .edrow{display:none}body:not(.yedit) .edrow,.yedit .edrow button.ed.sm,body:not(.yedit) .gyt .ed{display:none}body:not(.admin) .yedit-t,body:not(.admin) .addmed,body:not(.admin) .ed{display:none!important}.yedit-t{display:block;margin:10px 0 0 auto;min-height:36px;padding:0 10px;border:0;background:none;color:var(--mut);font:500 13px Pretendard,sans-serif;cursor:pointer}.yedit .yedit-t{color:var(--ink);font-weight:700}.shd .rs{display:flex;flex:none;gap:6px}.shd .ytrow{display:flex;gap:6px}.shd .res,.shd .ed{min-height:38px;padding:0 12px;border-radius:10px;font-size:14px}.grp.merged.hasmed .card .shd .ytrow{display:none}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}.dock a{max-width:688px;margin:0 auto;display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;border:1.5px solid var(--ink);text-decoration:none;font-weight:700;background:var(--bg)}
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;flex-direction:column;z-index:9}.mod.on{display:flex}.mod header{display:flex;justify-content:space-between;align-items:center;color:#fff;padding:12px 16px;font-weight:700}.mod button{min-width:44px;min-height:44px;border-radius:10px;border:0;background:#fff;color:#111;font-weight:700}.mod .sc{overflow:auto;padding:0 12px 20px;text-align:center}.mod img{max-width:min(100%,900px);background:#fff;border-radius:6px}/* 크게 보는 악보: 흰 종이 위쪽에 그 곡의 곡 구성을 빨간 글자로 (PDF 의 악보 위 글과 같다) */
+.sh{display:inline-block;max-width:min(100%,900px);background:#fff;border-radius:6px;overflow:hidden;vertical-align:top}.sh[hidden]{display:none}
+.sh img{display:block;max-width:100%;border-radius:0}
+.sf{margin:0;padding:14px 14px 2px;color:#dc1e1e;font-weight:800;font-size:clamp(22px,6vw,46px);line-height:1.25;text-align:center;word-break:keep-all}
+.sl{margin:0;padding:10px 14px 0;color:#dc1e1e;font-weight:800;font-size:clamp(14px,3.4vw,24px);line-height:1.2;text-align:left}.sl[hidden]{display:none}.sl+.sf{padding-top:2px}
+/* 이 프로그램에서 더한 것: 곡 목록 아래의 글자 단추 줄 (공유 링크 복사 · 악보 전체 보기 — 관리자는 그 앞에 유튜브 주소 바꾸기) */
+.tools{display:flex;justify-content:flex-end;gap:4px;flex-wrap:wrap}.tbtn{display:block;margin:10px 0 0;min-height:36px;padding:0 10px;border:0;background:none;color:var(--mut);font:500 13px Pretendard,sans-serif;cursor:pointer}.tbtn:hover{color:var(--ink)}
+a.tbtn{display:flex;align-items:center;text-decoration:none}
+/* 자막 받기: 카드의 오른쪽 위 구석에 보일 듯 말 듯하게 (자막을 넣는 사람만 찾아 누른다 — 마우스를 올리면 또렷해진다) */
+.hd{position:relative}.subget{position:absolute;top:5px;right:14px;padding:2px 4px;color:var(--mut);font:500 12px/1.2 Pretendard,sans-serif;text-decoration:none;white-space:nowrap;opacity:.38;cursor:pointer}
+.subget:hover,.subget:focus-visible,.subget.wait{opacity:1}.subget.wait{pointer-events:none}.tbtn.wait{pointer-events:none}.tbtn.wait::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--acc);animation:spin .8s linear infinite}
+/* 맨 아래에 늘 떠 있는 줄: 악보 PDF 받기 · 유튜브 연속 듣기 반반 (12-09 조엘님: 제목 아래에 있던 것을 "맨 아래에 볼 수 있으면 되겠다. 반반 나눠서") */
+.dock .btns{max-width:688px;margin:0 auto;grid-template-columns:repeat(2,minmax(0,1fr))}.dock .btn{max-width:none;margin:0;font-size:16px;padding:4px 8px}
+/* '악보 PDF 받기'를 누르면 그 단추 위에 뜨는 칸: A4 한 장에 1곡 · 2곡 · 4곡 */
+.dock .btns{position:relative}.pdfm{position:absolute;left:0;bottom:calc(100% + 8px);width:calc(50% - 4px);display:grid;gap:6px;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.45)}.pdfm[hidden]{display:none}
+.pdfm p{margin:0 2px 2px;color:var(--mut);font-size:13px;line-height:1.4}.dock .pdfm a{max-width:none;margin:0;min-height:44px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-weight:600}.dock .pdfm a.wait{color:var(--mut);pointer-events:none}
+/* 이어 부르는 곡들(같은 묶음)은 번호 앞의 가는 회색 줄로 이어 보인다 — 있는 듯 없는 듯하게.
+   (12-09 조엘님: 처음에 그려 보인 대로 곡 이름 옆에 주황 꺾쇠를 넣었더니 "너무 보기 안 좋다 … 자연스레 있는 듯 없는 듯" → "숫자 앞에다가 연결하는 게 낫나")
+   첫 곡의 번호 높이에서 끝 곡의 번호 높이까지. 자리는 줄의 위에서부터 잰다 (곡 이름이 두 줄로 넘어가도 번호는 첫 줄에 있다). */
+.pl li.gs,.pl li.gm,.pl li.ge{position:relative}
+.pl li.gs::before,.pl li.gm::before,.pl li.ge::before{content:"";position:absolute;left:-10px;top:0;bottom:-1px;width:5px;border:0 solid var(--mut);border-left-width:1px;opacity:.55}
+.pl li.gs::before{top:22px;border-top-width:1px}.pl li.ge::before{bottom:auto;height:23px;border-bottom-width:1px}
+.pl em{flex:0 0 auto;max-width:62%;white-space:normal;text-align:right}/* 곡 구성은 줄어들지 않고(이름이 먼저 줄을 바꾼다), 줄의 62% 를 넘게 길면 제 안에서 줄을 바꾼다 — 카드 밖으로 넘치지 않게 (휴대폰) */
+/* 콘티 소개: 제목 · 곡 수 아래의 짧은 글 (관리자는 눌러서 고친다 · 비어 있으면 '초안 써 주기') */
+.hd p.nlab{margin:14px 0 0;color:var(--mut);font-size:13px;font-weight:700}
+.hd p.note{margin:4px 0 0;color:var(--ink);font-size:15px;line-height:1.65;white-space:pre-wrap;word-break:keep-all}
+.noter{display:flex;align-items:flex-start;gap:6px;margin-top:8px}.noter p.note{flex:1;margin:-4px 0 0 -6px;padding:4px 6px;min-height:1.65em;outline:none;border-radius:8px;cursor:text}
+.noter p.note:hover,.noter p.note:focus{background:var(--bg);box-shadow:0 0 0 1.5px var(--line)}.noter p.note:empty::before{content:attr(data-ph);color:var(--mut)}
+.noter .tbtn{flex:none;margin:-2px 0 0;min-height:32px;padding:0 12px;border:1px dashed var(--line);border-radius:999px;white-space:nowrap}.tbtn[hidden]{display:none}
+.noter.wait p.note{color:var(--mut);pointer-events:none}.noter.wait p.note::before{content:"";display:inline-block;width:13px;height:13px;margin-right:8px;vertical-align:-2px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--acc);animation:spin .8s linear infinite}
+/* 묶음 앞의 표식: 그 부분을 인도하는 사람 (적은 글에서 묶음 앞에 이름만 적은 줄) */
+.pl li.gh.led{justify-content:flex-start;padding:14px 2px 2px;color:var(--acc);font-weight:700;font-size:13px}.lead{margin:22px 4px -4px;color:var(--acc);font-weight:700;font-size:14px}
+.res.yt.none,.btn.none{opacity:.4;pointer-events:none}
+body.admin .res.yt.none{pointer-events:auto}.ytc:not(.all) p.more{display:none}/* 관리자는 흐린 '유튜브'를 눌러 바로 넣는다 · 접힌 후보의 머리글 */
+/* 지금 하는 중 (유튜브를 찾는 중 · 악보를 만드는 중): 흐리게 두지 않고 동그라미가 돈다 — 다 되면 conti_page.js 가 그 자리에서 단추로 바꾼다 */
+.res.wait,.btn.wait{gap:8px;color:var(--mut);cursor:default;pointer-events:none;white-space:nowrap}
+.res.wait::before,.btn.wait::before{content:"";flex:none;width:13px;height:13px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--acc);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:480px){.shd .res.wait{font-size:0;gap:0}}/* 좁은 화면: 글자 없이 동그라미만 (곡 이름이 가려지지 않게) */
+/* 관리자: 만드는 화면으로 돌아가기 (보내는 페이지에는 없다) */
+.back{display:inline-flex;align-items:center;min-height:36px;margin:-8px 0 6px;padding:0 4px;color:var(--mut);font-weight:600;font-size:14px;text-decoration:none}.back:hover{color:var(--ink)}.back.rel{float:right;border:0;background:none;font-family:inherit;font-weight:500;font-size:13px;cursor:pointer}
+/* 유튜브 주소 바꾸기 중: 맨 아래 줄이 '취소 · 유튜브 저장'이 된다 — 곡마다 고른 것을 한꺼번에 적는다 (곡마다의 '저장'과 목록 아래의 글자 단추는 숨는다) */
+.ysave{display:none;max-width:688px;margin:0 auto;gap:8px}.yedit .ysave{display:flex}.yedit .dock>.btns,.yedit .tools,.yedit .yin>button{display:none}.yedit .yin{grid-template-columns:minmax(0,1fr)}
+.ysave button{min-height:52px;border-radius:14px;font:700 16px Pretendard,sans-serif;cursor:pointer}.ysave .ok{flex:1;border:0;background:var(--ink);color:var(--bg)}.ysave .ok:disabled{opacity:.5}.ysave .no{padding:0 22px;border:1.5px solid var(--line);background:var(--bg);color:var(--mut)}
+.grp.merged.hasmed .card .yin{display:none}/* 메들리 영상을 건 묶음: 곡마다의 고르는 칸은 접는다 */
+/* ── 한 목록 (12-10 조엘님: "이거 그냥 이 페이지 안에 다 넣어도 될 것 같거든. 송폼, 악보, 유튜브") ──
+   맨 위 카드 안의 곡 목록이 곧 전부다: 한 줄에 번호 · 키 · 곡 이름 · [악보][유튜브], 그 아랫줄에 곡 구성. 예전의 곡마다 큰 카드(.card)와 색 칩(.form)은 이 목록의 줄로 눌러 그린다
+   (틀 · 이름은 그대로라 conti_page.js 의 유튜브 바꾸기 · 메들리가 그대로 돈다). 메들리로 합치기 · 메들리 영상 넣기는 '유튜브 주소 바꾸기'를 켰을 때만 보인다. */
+.wrap{max-width:820px}.dock .btns,.ysave{max-width:788px}/* 한 줄에 곡 구성까지 들어가게 넓은 화면에서는 조금 넓게 (휴대폰에서는 그대로 화면 폭) */
+.rows{margin-top:14px;border-top:1px solid var(--line)}
+.rows .grp.merged{background:none;border:0;border-radius:0;padding:0;margin:0}
+.rows .card,.rows .grp.merged .card{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 2px;margin:0}
+.rows .grp.merged .card+.card{margin-top:0}
+/* 한 줄: 번호 · 키 | 곡 이름 · 곡 구성 | 악보 · 유튜브 (12-10 조엘님: "두 줄 말고 한 줄로만 … 너무 빽빽한 느낌 안 들도록 · 모바일 친화적으로").
+   곡 구성은 테두리 없는 색 글자와 작은 화살표 — 넓은 화면에서는 단추 바로 앞(오른쪽)에 붙고, 좁은 화면(휴대폰)에서 한 줄에 안 들어가면 곡 구성만 이름 아래로 넘어간다 */
+.rows .shd{margin:0;align-items:flex-start;gap:8px}
+.rows .nk{flex:none;display:flex;align-items:baseline;padding-top:7px;font-size:16px;line-height:1.4}
+.rows .nk b{min-width:20px;margin-right:10px;color:var(--mut);font-weight:500}.rows .nk .k{min-width:30px;margin:0}
+.rows .nf{flex:1 1 0%;display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 14px;padding-top:7px}
+.rows .card h3{display:block;flex:0 1 auto;margin:0!important;padding:0;font-size:16px;font-weight:600;line-height:1.4;word-break:keep-all}
+.rows .shd .rs{flex:none}.rows .shd .res,.rows .shd .ed{min-height:36px;padding:0 12px;font-size:14px}
+.rows .form{flex:0 1 auto;gap:2px 5px;border:0;border-radius:6px;padding:0 4px;margin:0 -4px 0 auto}
+.rows .chip{border:0;border-radius:0;padding:0;font-size:14px;line-height:1.6}.rows .arr{font-size:10px;opacity:.75}.rows .form .muted{font-size:13px}
+body.admin .rows .form{cursor:text}body.admin .rows .form:hover{background:var(--bg);box-shadow:0 0 0 1.5px var(--line)}
+/* 관리자가 곡 구성을 눌렀을 때만 글자로 고치는 칸이 보인다 */
+.rows .fe{display:none;flex:1 1 10em;margin:-2px 0;padding:2px 8px;font-style:normal;color:var(--ink);font-size:15px;line-height:1.45;background:var(--bg);box-shadow:0 0 0 1.5px var(--line)}
+.rows .song.fe-on .form{display:none}.rows .song.fe-on .fe{display:block}
+/* 휴대폰: 한 줄에 다 들어가지 않으므로 첫 줄에 번호 · 키 · 곡 이름 · 단추(작게), 그 아랫줄에 곡 구성을 화면 폭 그대로 (이름 아래에서 시작 — 웬만한 곡 구성은 한 줄에 들어간다) */
+@media(max-width:640px){
+.rows .shd{flex-wrap:wrap;gap:0 6px}.rows .nf{display:contents}
+.rows .nk{order:1}.rows .nk b{min-width:16px;margin-right:7px}.rows .nk .k{min-width:24px}
+.rows .card h3{order:2;flex:1 1 0%;padding-top:7px}.rows .shd .rs{order:3;gap:4px}.rows .shd .res,.rows .shd .ed{padding:0 9px;font-size:13px}
+.rows .form,.rows .fe{order:4;flex:0 0 calc(100% - 54px);margin:3px 0 0 54px}.rows .form{padding:0;gap:1px 4px}
+}
+/* 좁은 휴대폰: 곡 이름이 한 줄에 들어가게 — 카드의 옆 여백과 단추를 조금 줄인다 */
+@media(max-width:480px){.wrap{padding-left:12px;padding-right:12px}.hd{padding:18px 14px}.dock{padding-left:12px;padding-right:12px}
+.rows .card h3{font-size:15px}.rows .nk{font-size:15px}.rows .shd .res,.rows .shd .ed{min-height:34px;padding:0 8px;font-size:12.5px}.rows .card.gs::before,.rows .card.gm::before,.rows .card.ge::before{left:-8px}}
+.rows .gsep{height:14px}
+.rows .lead{margin:0 2px;padding-top:2px;font-size:13px}
+/* 이어 부르는 곡들(같은 묶음): 번호 앞의 가는 회색 줄로 이어 보인다 — 있는 듯 없는 듯하게. 첫 곡(gs)의 번호 높이에서 끝 곡(ge)의 번호 높이까지
+   (자리는 줄의 위에서부터 잰다 — 번호는 늘 첫 줄에 있다) */
+.rows .card.gs,.rows .card.gm,.rows .card.ge{position:relative}
+.rows .card.gs::before,.rows .card.gm::before,.rows .card.ge::before{content:"";position:absolute;left:-10px;top:0;bottom:-1px;width:5px;border:0 solid var(--mut);border-left-width:1px;opacity:.55}
+.rows .card.gs::before{top:28px;border-top-width:1px}.rows .card.ge::before{bottom:auto;height:29px;border-bottom-width:1px}
+body:not(.admin) .fe{cursor:default}body:not(.admin) .fe:hover{background:none;box-shadow:none}
+/* 곡마다 제 줄에 '유튜브'가 있다 — 같은 영상(메들리)인 곡들도, 메들리 영상을 건 묶음도 (12-10 조엘님: "악보 옆 유튜브 해놓고. 같은 곡이 나와도 될 듯해").
+   그래서 묶음 아래의 영상 줄(.gyt)은 보이지 않는다 */
+.rows .grp.merged.hasmed .card .shd .ytrow{display:flex}.rows .gyt{display:none}
+body:not(.yedit) .rows .mgbtn,body:not(.yedit) .rows .addmed{display:none}.rows .mgbtn,.rows .addmed{margin:8px 2px 8px auto;min-height:34px;font-size:13px}
+.rows .edrow{margin-top:6px}.rows .yin{margin:8px 0 4px}
+</style></head><body><div class="wrap">
+<header class="hd"><h1>찬양 콘티</h1><p>13곡</p>
+<div class="rows"><div class="grp multi" data-g="1" data-def="0"><article class="card gs"><section class="song" id="s1"><div class="shd"><span class="nk"><b>1</b><span class="k">D</span></span><div class="nf"><h3>내 모습이대로</h3><div class="form" id="f0"><span class="chip v">V1</span><span class="arr">→</span><span class="chip v">V2</span><span class="arr">→</span><span class="chip c">C</span><span class="arr">→</span><span class="chip v">V2</span><span class="arr">→</span><span class="chip c">C<i>×3</i></span></div><em class="fe" data-i="0" aria-label="내 모습이대로 곡 구성">V1 V2 C V2 C×3</em></div>
+<div class="rs"><button class="res" data-img="sheet_1.png" data-t="D 내 모습이대로" data-f="V1 – V2 – C – V2 – C×3">악보</button><div class="ytrow"><a class="res yt" data-yk="s1" data-vid="t_HiFbxqmEI" href="https://www.youtube.com/watch?v=t_HiFbxqmEI" target="_blank" rel="noopener">유튜브</a></div></div></div></section></article><article class="card ge"><section class="song" id="s2"><div class="shd"><span class="nk"><b>2</b><span class="k">D</span></span><div class="nf"><h3>주의 자녀로 산다는 것은</h3><div class="form" id="f1"><span class="chip v">V1</span><span class="arr">→</span><span class="chip v">V2</span><span class="arr">→</span><span class="chip c">C</span><span class="arr">→</span><span class="chip v">V3</span><span class="arr">→</span><span class="chip v">V4</span><span class="arr">→</span><span class="chip c">C<i>×3</i></span></div><em class="fe" data-i="1" aria-label="주의 자녀로 산다는 것은 곡 구성">V1 V2 C V3 V4 C×3</em></div>
+<div class="rs"><button class="res" data-img="sheet_2.png" data-t="D 주의 자녀로 산다는 것은" data-f="V1 – V2 – C – V3 – V4 – C×3">악보</button><div class="ytrow"><a class="res yt" data-yk="s2" data-vid="TKSS0P4H2zQ" href="https://www.youtube.com/watch?v=TKSS0P4H2zQ" target="_blank" rel="noopener">유튜브</a></div></div></div></section></article><div class="gyt"><div class="ytrow"><a class="res yt none" data-yk="g1" data-vid="" href="https://www.youtube.com/watch?v=" target="_blank" rel="noopener">유튜브</a></div></div><button class="mgbtn" type="button" data-g="1">메들리로 합치기</button></div><div class="gsep" role="separator"></div><div class="grp multi" data-g="2" data-def="0"><article class="card gs"><section class="song" id="s3"><div class="shd"><span class="nk"><b>3</b><span class="k">G</span></span><div class="nf"><h3>예수 우리 왕이여</h3><div class="form" id="f2"><span class="chip v">V</span><span class="arr">→</span><span class="chip c">C</span><span class="arr">→</span><span class="chip v">V<i>×2</i></span><span class="arr">→</span><span class="chip c">C<i>×3</i></span></div><em class="fe" data-i="2" aria-label="예수 우리 왕이여 곡 구성">V C V×2 C×3</em></div>
+<div class="rs"><button class="res" data-img="sheet_3.png" data-t="G 예수 우리 왕이여" data-f="V – C – V×2 – C×3">악보</button><div class="ytrow"><a class="res yt" data-yk="s3" data-vid="eX-KRtn8Dnc" href="https://www.youtube.com/watch?v=eX-KRtn8Dnc" target="_blank" rel="noopener">유튜브</a></div></div></div></section></article><article class="card ge"><section class="song" id="s4"><div class="shd"><span class="nk"><b>4</b><span class="k">G</span></span><div class="nf"><h3>주 여호와는 광대하시도다</h3><div class="form" id="f3"><span class="chip c">C</span><span class="arr">→</span><span class="chip v">V</span><span class="arr">→</span><span class="chip c">C</span><span class="arr">→</span><span class="chip v">V</span><span class="arr">→</span><span class="chip c">C<i>×2</i></span></div><em class="fe" data-i="3" aria-label="주 여호와는 광대하시도다 곡 구성">C V C V C×2</em></div>
+<div class="rs"><button class="res" data-img="sheet_4.png" data-t="G 주 여호와는 광대하시도다" data-f="C – V – C – V – C×2">악보</button><div class="ytrow"><a class="res yt" data-yk="s4" data-vid="3gF_odzDqls" href="https://www.youtube.com/watch?v=3gF_odzDqls" target="_blank" rel="noopener">유튜브</a></div></div></div></section></article><div class="gyt"><div class="ytrow"><a class="res yt none" data-yk="g2" data-vid="" href="https://www.youtube.com/watch?v=" target="_blank" rel="noopener">유튜브</a></div></div><button class="mgbtn" type="button" data-g="2">메들리로 합치기</button></div><div class="gsep" role="separator"></div><div class="grp multi" data-g="3" data-def="0"><article class="card gs"><section class="song" id="s5"><div class="shd"><span class="nk"><b>5</b><span class="k">G</span></span><div class="nf"><h3>하나님이 세상을 사랑하사</h3><div class="form" id="f4"><span class="chip v">V</span><span class="arr">→</span><span class="chip c">C</span><span class="arr">→</span><span class="chip v">V</span><span class="arr">→</span><span class="chip c">C<i>×2</i></span></div><em class="fe" data-i="4" aria-label="하나님이 세상을 사랑하사 곡 구성">V C V C×2</em></div>
+<div class="rs"><button class="res" data-img="sheet_5.png" data-t="G 하나님이 세상을 사랑하사" data-f="V – C – V – C×2">악보</button><div class="ytrow"><a class="res yt" data-yk="s5" data-vid="_17WMm_YEh4" href="https://www.youtube.com/watch?v=_17WMm_YEh4" target="_blank" rel="noopener">유튜브</a></div></div></div></section></article><article class="card ge"><section class="song" id="s6"><div class="shd"><span class="nk"><b>6</b><span class="k">G</span></span><div class="nf"><h3>임재</h3><div class="form" id="f5"><span class="chip c">C<i>×3</i></span></div><em class="fe" data-i="5" aria-label="임재 곡 구성">C×3</em></div>
+<div class="rs"><button class="res" data-img="sheet_6.png" data-t="G 임재" data-f="C×3">악보</button><div class="ytrow"><a class="res yt" data-yk="s6" data-vid="_17WMm_YEh4" href="https://www.youtube.com/watch?v=_17WMm_YEh4" target="_blank" rel="noopener">유튜브</a></div></div></div></section></article><div class="gyt"><div class="ytrow"><a class="res yt none" data-yk="g3" data-vid="" href="https://www.youtube.com/watch?v=" target="_blank" rel="noopener">유튜브</a></div></div><button class="mgbtn" type="button" data-g="3">메들리로 합치기</button></div><div class="gsep" role="separator"></div><div class="grp multi" data-g="4" data-def="0"><article class="card gs"><section class="song" id="s7"><div class="shd"><span class="nk"><b>7</b><span class="k">G</span></span><div class="nf"><h3>예수 우리들의 밝은 빛</h3><div class="form" id="f6"><span class="chip v">V</span><span class="arr">→</span><span class="chip c">C</span><span class="arr">→</span><span class="chip v">V</span><span class="arr">→</span><span class="chip c">C<i>×2</i></span></div><em class="fe" data-i="6" aria-label="예수 우리들의 밝은 빛 곡 구성">V C V C×2</em></div>
+<div class="rs"><button class="res" data-img="sheet_7.png" data-t="G 예수 우리들의 밝은 빛" data-f="V – C – V – C×2">악보</button><div class="ytrow"><a class="res yt" data-yk="s7" data-vid="bBsVACE3tkQ" href="https://www.youtube.com/watch?v=bBsVACE3tkQ" target="_blank" rel="noopener">유튜브</a></div></div></div></section></article><article class="card ge"><section class="song" id="s8"><div class="shd"><span class="nk"><b>8</b><span class="k">G</span></span><div class="nf"><h3>충만</h3><div class="form" id="f7"><span class="chip c">C<i>×2</i></span><span class="arr">→</span><span class="chip v">V1</span><span class="arr">→</span><span class="chip v">V2</span><span class="arr">→</span><span class="chip c">C</span><span class="arr">→</span><span class="chip v">V3</span><span class="arr">→</span><span class="chip c">C<i>×3</i></span></div><em class="fe" data-i="7" aria-label="충만 곡 구성">C×2 V1 V2 C V3 C×3</em></div>
+<div class="rs"><button class="res" data-img="sheet_8.png" data-t="G 충만" data-f="C×2 – V1 – V2 – C – V3 – C×3">악보</button><div class="ytrow"><a class="res yt" data-yk="s8" data-vid="7i4HqI-2brE" href="https://www.youtube.com/watch?v=7i4HqI-2brE" target="_blank" rel="noopener">유튜브</a></div></div></div></section></article><div class="gyt"><div class="ytrow"><a class="res yt none" data-yk="g4" data-vid="" href="https://www.youtube.com/watch?v=" target="_blank" rel="noopener">유튜브</a></div></div><button class="mgbtn" type="button" data-g="4">메들리로 합치기</button></div><div class="gsep" role="separator"></div><div class="grp multi" data-g="5" data-def="0"><article class="card gs"><section class="song" id="s9"><div class="shd"><span class="nk"><b>9</b><span class="k">G</span></span><div class="nf"><h3>그 사랑이 내려와</h3><div class="form" id="f8"><span class="chip v">V1</span><span class="arr">→</span><span class="chip b">PC</span><span class="arr">→</span><span class="chip c">C</span><span class="arr">→</span><span class="chip v">V2</span><span class="arr">→</span><span class="chip b">PC<i>×3</i></span><span class="arr">→</span><span class="chip c">C</span><span class="arr">→</span><span class="chip b">B<i>×2</i></span><span class="arr">→</span><span class="chip c">C<i>×2</i></span></div><em class="fe" data-i="8" aria-label="그 사랑이 내려와 곡 구성">V1 PC C V2 PC×3 C B×2 C×2</em></div>
+<div class="rs"><button class="res" data-img="sheet_9.png" data-t="G 그 사랑이 내려와" data-f="V1 – PC – C – V2 – PC×3 – C – B×2 – C×2">악보</button><div class="ytrow"><a class="res yt" data-yk="s9" data-vid="DtC1remjCCg" href="https://www.youtube.com/watch?v=DtC1remjCCg" target="_blank" rel="noopener">유튜브</a></div></div></div></section></article><article class="card ge"><section class="song" id="s10"><div class="shd"><span class="nk"><b>10</b><span class="k">G</span></span><div class="nf"><h3>나는 믿네</h3><div class="form" id="f9"><span class="chip c">C<i>×3</i></span></div><em class="fe" data-i="9" aria-label="나는 믿네 곡 구성">C×3</em></div>
+<div class="rs"><button class="res" data-img="sheet_10.png" data-t="G 나는 믿네" data-f="C×3">악보</button><div class="ytrow"><a class="res yt" data-yk="s10" data-vid="Qek0xGCTCIc" href="https://www.youtube.com/watch?v=Qek0xGCTCIc" target="_blank" rel="noopener">유튜브</a></div></div></div></section></article><div class="gyt"><div class="ytrow"><a class="res yt none" data-yk="g5" data-vid="" href="https://www.youtube.com/watch?v=" target="_blank" rel="noopener">유튜브</a></div></div><button class="mgbtn" type="button" data-g="5">메들리로 합치기</button></div><div class="gsep" role="separator"></div><div class="grp multi" data-g="6" data-def="0"><article class="card gs"><section class="song" id="s11"><div class="shd"><span class="nk"><b>11</b><span class="k">G</span></span><div class="nf"><h3>온 땅의 주인</h3><div class="form" id="f10"><span class="chip v">V1</span><span class="arr">→</span><span class="chip c">C</span><span class="arr">→</span><span class="chip v">V2</span><span class="arr">→</span><span class="chip b">PC<i>×2</i></span><span class="arr">→</span><span class="chip c">C</span><span class="arr">→</span><span class="chip v">V</span><span class="arr">→</span><span class="chip b">PC</span><span class="arr">→</span><span class="chip c">C<i>×2</i></span></div><em class="fe" data-i="10" aria-label="온 땅의 주인 곡 구성">V1 C V2 PC×2 C V PC C×2</em></div>
+<div class="rs"><button class="res" data-img="sheet_11.png" data-t="G 온 땅의 주인" data-f="V1 – C – V2 – PC×2 – C – V – PC – C×2">악보</button><div class="ytrow"><a class="res yt" data-yk="s11" data-vid="4IsTIbAa4fQ" href="https://www.youtube.com/watch?v=4IsTIbAa4fQ" target="_blank" rel="noopener">유튜브</a></div></div></div></section></article><article class="card gm"><section class="song" id="s12"><div class="shd"><span class="nk"><b>12</b><span class="k">G</span></span><div class="nf"><h3>사랑한다 말하시네</h3><div class="form" id="f11"><span class="chip c">C<i>×2</i></span><span class="arr">→</span><span class="chip b">B</span><span class="arr">→</span><span class="chip c">C<i>×2</i></span></div><em class="fe" data-i="11" aria-label="사랑한다 말하시네 곡 구성">C×2 B C×2</em></div>
+<div class="rs"><button class="res" data-img="sheet_12.png" data-t="G 사랑한다 말하시네" data-f="C×2 – B – C×2">악보</button><div class="ytrow"><a class="res yt" data-yk="s12" data-vid="4IsTIbAa4fQ" href="https://www.youtube.com/watch?v=4IsTIbAa4fQ" target="_blank" rel="noopener">유튜브</a></div></div></div></section></article><article class="card ge"><section class="song" id="s13"><div class="shd"><span class="nk"><b>13</b><span class="k">G</span></span><div class="nf"><h3>나 주님의 기쁨 되기 원하네</h3><div class="form" id="f12"><span class="chip c">C<i>×2</i></span><span class="arr">→</span><span class="chip v">V1</span><span class="arr">→</span><span class="chip c">C</span><span class="arr">→</span><span class="chip v">V2</span><span class="arr">→</span><span class="chip c">C<i>×2</i></span></div><em class="fe" data-i="12" aria-label="나 주님의 기쁨 되기 원하네 곡 구성">C×2 V1 C V2 C×2</em></div>
+<div class="rs"><button class="res" data-img="sheet_13.png" data-t="G 나 주님의 기쁨 되기 원하네" data-f="C×2 – V1 – C – V2 – C×2">악보</button><div class="ytrow"><a class="res yt" data-yk="s13" data-vid="ACY3v8-UA4c" href="https://www.youtube.com/watch?v=ACY3v8-UA4c" target="_blank" rel="noopener">유튜브</a></div></div></div></section></article><div class="gyt"><div class="ytrow"><a class="res yt none" data-yk="g6" data-vid="" href="https://www.youtube.com/watch?v=" target="_blank" rel="noopener">유튜브</a></div></div><button class="mgbtn" type="button" data-g="6">메들리로 합치기</button></div></div></header>
+<div class="dock"><div class="btns"><a class="btn p" href="conti.pdf" download="찬양 콘티 악보.pdf">악보 PDF 받기</a><a class="btn" id="allyt" href="https://www.youtube.com/watch_videos?video_ids=t_HiFbxqmEI,TKSS0P4H2zQ,eX-KRtn8Dnc,3gF_odzDqls,_17WMm_YEh4,bBsVACE3tkQ,7i4HqI-2brE,DtC1remjCCg,Qek0xGCTCIc,4IsTIbAa4fQ,ACY3v8-UA4c" target="_blank" rel="noopener">유튜브 연속 듣기</a></div></div>
+<div class="mod" id="mod" role="dialog" aria-modal="true"><header><span id="mt"></span><button id="mx" aria-label="닫기">닫기</button></header><div class="sc"><div class="sh" id="msh"><p class="sl" id="ml"></p><p class="sf" id="mf"></p><img id="mi" alt="악보"></div></div></div>
+</div><script>window.CONTI={"id": "7425f462", "admin": false, "at": 1796898251, "pdfs": [{"per": 1, "word": "한 장에 1곡", "name": "찬양 콘티 악보 1곡씩.pdf", "href": "conti-1.pdf"}, {"per": 2, "word": "한 장에 2곡", "name": "찬양 콘티 악보.pdf", "href": "conti.pdf"}, {"per": 4, "word": "한 장에 4곡", "name": "찬양 콘티 악보 4곡씩.pdf", "href": "conti-4.pdf"}]}</script><script>/* 콘티 페이지 (팀원에게 보내는 페이지와, 관리자가 프로그램 안에서 여는 페이지가 같이 쓴다 — core/conti.py 의 page 가 끼워 넣는다).
+   모양과 움직임은 conti_handoff/page.py · page_extra.js 그대로다 (조엘님이 하나하나 정한 것). 달라진 것은 저장하는 곳뿐:
+   예전에는 브라우저마다 따로 적어 두어서(localStorage) 관리자가 바꾼 유튜브 · 곡 구성이 팀원에게 안 보였다 →
+   이제 관리자(window.CONTI.admin)가 고치면 프로그램에 적고(CONTI.api), '다시 올리기'를 하면 보내는 페이지에 그대로 들어간다.
+   보내는 페이지(보기 전용)에는 고치는 단추가 없다. '메들리로 합치기'만 보는 방식이라 누를 수 있다 (적어 두지는 않는다). */
+(() => {
+const C = window.CONTI || {}, admin = !!C.admin;
+const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
+const esc = t => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// 콘티만 보이는 앱(루티드 콘티 메이커)에서 연 페이지면 '← 돌아가기'도 그 앱으로 돌아간다 (어느 앱의 창인지는 프로그램 화면이 창마다 적어 둔다 — app.js)
+try { const b = $('a.back'); if (b && sessionStorage.getItem('app') === 'conti') b.href = '/conti' + b.getAttribute('href').slice(1); } catch { /* 못 읽으면 그대로 둔다 */ }
+const send = body => !admin ? Promise.resolve() : fetch(C.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  .then(r => { if (!r.ok) throw 0; return r.json(); })
+  .catch(() => alert('적어 두지 못했어요. 프로그램이 켜져 있는지, 로그인이 풀리지 않았는지 봐 주세요.'));
+
+/* 악보 크게 보기 (만드는 중이던 악보는 다 되면 단추가 새로 생긴다 → 단추마다가 아니라 한 곳에서 듣는다) */
+/* 악보 위에는 그 곡의 곡 구성을 적는다 — PDF 와 같은 글(단추의 data-f), 빨간 글자로 (12-09 조엘님: "개별 악보 위에도 송폼이 추가되게") */
+/* 그 곡을 맡은 사람(단추의 data-l)은 악보의 왼쪽 위에 (12-10 조엘님: "좌측 상단에 여찬이라고 적혀있으면 좋겠다. 담당자 이름이") */
+const m = $('#mod'), mi = $('#mi'), mt = $('#mt'), mf = $('#mf'), ml = $('#ml');
+const formText = f => (f || '').replace(/ – /g, ' – ');      // 줄이 넘어가면 이음표 뒤에서 나뉘게
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button.res[data-img]');
+  if (!b) return;
+  mi.src = b.dataset.img; mf.textContent = formText(b.dataset.f); mf.hidden = !b.dataset.f;
+  if (ml) { ml.textContent = b.dataset.l || ''; ml.hidden = !b.dataset.l; }
+  mt.textContent = b.dataset.t; m.classList.add('on'); $('#mx').focus();
+});
+const close = () => m.classList.remove('on');
+$('#mx').addEventListener('click', close);
+m.addEventListener('click', ev => { if (!ev.target.closest('.sh, button')) close(); });      // 악보 바깥의 검은 곳을 누르면 닫힌다 (12-10 조엘님: "검정색 화면 클릭하면 닫아지게 해줘")
+addEventListener('keydown', ev => { if (ev.key === 'Escape') close(); });
+
+/* 곡 구성: 'vsccvc' 처럼 붙여 적어도 V S C C V C 로, 'Cx3' · 'C×3' 은 C 셋으로 다듬는다 (목록의 글자와 카드의 칩 모두). PC(프리코러스)는 한 덩어리.
+   붙여 적은 것 끝의 되풀이도 읽는다: 'CVCVCx2' → C V C V C C (core/conti.py 의 _toks · _run 과 같은 규칙) */
+function normForm(txt) {
+  const L = { intro: 'Intro', interlude: 'Interlude', outro: 'Outro', bridge: 'Bridge', ending: 'Ending' };
+  return txt.trim().split(/[\s\-–,]+/).filter(Boolean).flatMap(w => {
+    const m = w.match(/^(pc\d*|[a-z]\d*|intro|interlude|outro|bridge|ending)(\(\d+\))?(?:[x×*](\d))?$/i);
+    if (m) return Array(Math.min(+m[3] || 1, 8)).fill((L[m[1].toLowerCase()] || m[1].toUpperCase()) + (m[2] || ''));
+    if (/^(?:[vcbpties]\d?(?:[x×*]\d)?){2,}$/i.test(w) && /[vc]/i.test(w))
+      return [...w.matchAll(/([vcbpties]\d?)(?:[x×*](\d))?/gi)].flatMap(x => Array(Math.min(+x[2] || 1, 8)).fill(x[1].toUpperCase()));
+    if (/^(?:[a-z]\d*)+$/i.test(w)) return w.toUpperCase().match(/[A-Z]\d*/g);
+    return [w];
+  }).join(' ');
+}
+function packForm(txt) {      // 목록에 보일 꼴: 이어진 같은 기호는 C×3 으로 묶는다
+  const t = normForm(txt).split(' ').filter(Boolean), out = [];
+  for (let i = 0; i < t.length;) {
+    let j = i;
+    while (j + 1 < t.length && t[j + 1] === t[i]) j++;
+    out.push(t[i] + (j > i ? '×' + (j - i + 1) : ''));
+    i = j + 1;
+  }
+  return out.join(' ');
+}
+function chipsHTML(txt) {
+  const t = normForm(txt).split(' ').filter(Boolean), out = [];
+  let i = 0;
+  while (i < t.length) {
+    let j = i;
+    while (j + 1 < t.length && t[j + 1] === t[i]) j++;
+    const n = j - i + 1, x = t[i], cls = x.startsWith('C') ? 'c' : (/^[BP]/.test(x) ? 'b' : 'v');
+    out.push(`<span class="chip ${cls}">${esc(x)}${n > 1 ? `<i>×${n}</i>` : ''}</span>`);
+    i = j + 1;
+  }
+  return out.join('<span class="arr">→</span>') || '<span class="muted">구성 미입력</span>';
+}
+function labelOf(txt) {      // 악보 위에 적는 꼴 (PDF 와 같게): V – C×2 – B → A
+  const t = packForm(txt).split(' ').filter(Boolean), mod = t.find(x => /^(→|->)/.test(x));
+  return t.filter(x => x !== mod).join(' – ') + (mod ? ' → ' + mod.replace(/^(→|->)/, '') : '');
+}
+if (admin) $$('.fe').forEach(el => {      // 목록의 곡 구성 글자를 직접 고친다 — 칸을 벗어나면 다듬어서 적어 둔다
+  const f = $('#f' + el.dataset.i);
+  const intro = f && /^Intro/.test(f.textContent.trim()) ? f.innerHTML.split('<span class="arr">')[0] + '<span class="arr">→</span>' : '';
+  const first = intro ? f.querySelector('.chip').textContent + ' – ' : '';      // 목록에 안 보이는 전주(Intro)
+  const apply = () => {
+    if (f) f.innerHTML = intro + chipsHTML(el.textContent);
+    const b = $(`#s${+el.dataset.i + 1} button.res[data-img]`);      // 크게 보는 악보 위의 글도 같이 맞춘다
+    if (b) b.dataset.f = first + labelOf(el.textContent);
+  };
+  let kept = normForm(el.textContent);
+  const song = el.closest('.song');
+  if (f && song) f.addEventListener('click', () => {      // 칩을 누르면 글자로 고치는 칸이 열린다 (칸을 벗어나면 다시 칩)
+    song.classList.add('fe-on'); el.focus();
+    const r = document.createRange(); r.selectNodeContents(el); r.collapse(false);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  });
+  el.addEventListener('input', apply);
+  el.addEventListener('blur', () => {
+    const n = normForm(el.textContent);
+    el.textContent = packForm(n);
+    apply();
+    if (song) song.classList.remove('fe-on');
+    if (n !== kept) { kept = n; send({ form: { i: +el.dataset.i, text: n } }); }
+  });
+  el.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); el.blur(); } });
+});
+
+/* 제목: 관리자는 눌러서 고친다 — 칸을 벗어나거나 Enter 를 누르면 적어 둔다 (Esc 는 되돌리기). 창 제목 · PDF 이름 · 공유 글도 같이 맞춘다 */
+const ttl = $('#ttl');
+if (admin && ttl) {
+  let kept = ttl.textContent.trim();
+  ttl.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter') { ev.preventDefault(); ttl.blur(); }
+    else if (ev.key === 'Escape') { ttl.textContent = kept; ttl.blur(); }
+  });
+  ttl.addEventListener('blur', () => {
+    const n = ttl.textContent.replace(/\s+/g, ' ').trim().slice(0, 60);
+    ttl.textContent = n || kept;
+    if (!n || n === kept) return;
+    kept = n;
+    document.title = n;
+    send({ title: n }).then(j => {
+      if (!j) return;
+      const p = $('.btns a.p');
+      if (p && j.pdf) p.download = j.pdf;
+    });
+  });
+}
+
+/* 유튜브 */
+function vidOf(u) { u = u.trim(); const x = u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/); return x ? x[1] : /^[\w-]{11}$/.test(u) ? u : ''; }
+function refreshAll() {      // '유튜브 연속 듣기'의 주소: 지금 보이는 영상들을 차례로
+  // 곡마다의 '유튜브'도 같은 재생목록을 그 곡부터 튼다 (&index=몇 번째 — 그 곡이 끝나면 다음 곡으로 이어진다).
+  // 12-10 조엘님: "클릭하면 유튜브 새로운 링크가 뜨는 게 아니라, 플레이리스트 중에서 해당 곡이 나오는 링크를 할 수 있을까?"
+  const a = $('#allyt'), ids = [], at = [];
+  $$('a.res.yt').forEach(x => {
+    if (!x.dataset.vid || x.offsetParent === null) return;
+    if (ids[ids.length - 1] !== x.dataset.vid) ids.push(x.dataset.vid);
+    at.push([x, ids.length - 1]);
+  });
+  const all = 'https://www.youtube.com/watch_videos?video_ids=' + ids.join(',');
+  at.forEach(([x, i]) => { x.href = ids.length > 1 ? all + '&index=' + i : 'https://www.youtube.com/watch?v=' + x.dataset.vid; });
+  if (!a) return;
+  a.href = all;
+  a.classList.toggle('none', !ids.length);
+}
+document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('a.res.yt')) refreshAll(); }, true);      // 누르는 순간의 목록으로 (합치기 · 영상 바꾸기 뒤에도 맞게)
+function setVid(a, id) {      // 단추에 영상을 건다 (없으면 흐린 단추). 묶음의 메들리 영상이면 묶음의 모양(hasmed)도 같이 맞춘다
+  a.dataset.vid = id; a.href = 'https://www.youtube.com/watch?v=' + id; a.textContent = '유튜브';
+  a.classList.remove('wait'); a.classList.toggle('none', !id);
+  if (id) a.removeAttribute('title'); else if (admin) a.title = '영상을 찾지 못했어요 — 눌러서 넣기';
+  if (a.dataset.yk[0] === 'g') a.closest('.grp').classList.toggle('hasmed', !!id);
+}
+
+/* 메들리로 합치기 / 따로 나누기 */
+$$('.grp').forEach(g => {
+  const b = g.querySelector('.mgbtn');
+  if (!b) return;
+  const set = on => { g.classList.toggle('merged', on); b.textContent = on ? '따로 나누기' : '메들리로 합치기'; };
+  set(g.dataset.def === '1');
+  b.addEventListener('click', () => { const on = !g.classList.contains('merged'); set(on); send({ merge: { g: +g.dataset.g, on } }); refreshAll(); });
+});
+setTimeout(refreshAll, 0);
+
+/* 곡 목록 아래의 작은 글자 단추 줄: 보내는 페이지는 '공유 링크 복사', 관리자 페이지는 'URL 복사하기'(아직 안 올렸으면 '공유 페이지 올리기') 하나뿐이다.
+   (12-10 조엘님: "악보 전체 보기 버튼도 없어도 될 듯" → 뺐다 — 악보는 곡마다의 '악보'로 본다. '자막 받기'는 카드의 오른쪽 위로 옮겼다.)
+   맨 아래에 늘 떠 있는 줄은 '악보 PDF 받기 · 유튜브 연속 듣기'다 (12-09 조엘님이 고른 모양 — 공유는 처음에 맨 아래 줄에 두었다가 여기로 옮겼다).
+   보내는 페이지의 '공유 링크 복사': 누르면 '○○ 콘티 보내드립니다🙏 이 페이지의 주소'가 복사된다. 관리자 페이지의 것은 아래(관리자만)에서 따로 맡는다. */
+const hd = $('.hd'), tools = document.createElement('div');
+tools.className = 'tools';
+const tbtn = (word, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tbtn'; b.textContent = word; b.addEventListener('click', fn); tools.appendChild(b); return b; };
+if (hd) hd.appendChild(tools);
+let shareBtn = null;
+function copy(text) {      // 클립보드에 적는다 — https · localhost 가 아니면(같은 와이파이의 다른 기기에서 열면) 옛 방법으로
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  return new Promise((ok, no) => {
+    const t = document.createElement('textarea');
+    t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select();
+    try { document.execCommand('copy') ? ok() : no(); } catch (e) { no(e); } finally { t.remove(); }
+  });
+}
+const copied = (b, back) => { b.textContent = '복사했어요 — 붙여 넣어 보내세요'; setTimeout(() => { b.textContent = back(); }, 2500); };
+if (!admin) shareBtn = tbtn('공유 링크 복사', () => {
+  const url = location.origin + location.pathname, t = document.title;
+  copy(`${/콘티/.test(t) ? t : t + ' 콘티'} 보내드립니다🙏 ${url}`).then(() => copied(shareBtn, () => '공유 링크 복사'), () => prompt('이 주소를 복사해 보내세요', url));
+});
+if (shareBtn) shareBtn.id = 'share';
+/* 악보 PDF 받기: 누르면 A4 한 장에 몇 곡씩 받을지 고르는 칸이 단추 위에 뜬다 (한 장에 1곡 · 2곡 · 4곡 — 12-10 조엘님: "선택할 수 있게 하기").
+   보내는 페이지는 같이 올려 둔 파일을 그대로 받고, 관리자 페이지는 프로그램이 그때 만들어 준다 (한 곡 · 네 곡짜리는 처음 받을 때 몇십 초 — '만드는 중'으로 보인다). */
+const pbtn = $('.btns a.p');
+if (pbtn && C.pdfs) {
+  const menu = document.createElement('div');
+  menu.className = 'pdfm'; menu.hidden = true;
+  menu.innerHTML = '<p>A4 한 장에 몇 곡씩 받을까요?</p>' + C.pdfs.map((x, i) => `<a href="${esc(x.href)}" download="${esc(x.name)}" data-i="${i}">${esc(x.word)}</a>`).join('');
+  pbtn.parentElement.appendChild(menu);
+  pbtn.addEventListener('click', ev => { ev.preventDefault(); menu.hidden = !menu.hidden; });
+  document.addEventListener('click', ev => { if (!menu.hidden && !ev.target.closest('.pdfm, .btns a.p')) menu.hidden = true; });
+  menu.addEventListener('click', ev => {
+    const a = ev.target.closest('a');
+    if (!a) return;
+    if (!admin) { setTimeout(() => { menu.hidden = true; }, 100); return; }
+    ev.preventDefault();
+    if (a.classList.contains('wait')) return;
+    const word = a.textContent, x = C.pdfs[+a.dataset.i];
+    a.classList.add('wait'); a.textContent = word + ' — 만드는 중';
+    fetch(x.href).then(r => r.ok ? r.blob() : r.json().catch(() => ({})).then(j => { throw new Error(j.detail || 'PDF 를 만들지 못했어요.'); }))
+      .then(b => {
+        const u = URL.createObjectURL(b), d = document.createElement('a');
+        d.href = u; d.download = x.name; document.body.appendChild(d); d.click(); d.remove();
+        setTimeout(() => URL.revokeObjectURL(u), 10000); menu.hidden = true;
+      })
+      .catch(e => alert(e.message)).then(() => { a.classList.remove('wait'); a.textContent = word; });
+  });
+}
+
+/* 자막 받기: 프로프리젠터에 넣을 자막 묶음 (12-10 조엘님: "내가 자막받기를 클릭해서 다운로드가 되면 … 자막받기 버튼이 활성화가 되어서" · "여기 자막 다운로드 버튼도 있으면 좋겠다").
+   자리는 카드의 오른쪽 위 구석, 흐린 작은 글자다 (같은 날: "자막받기 버튼은 우측 상단에 진짜 보일 듯 말 듯하게 있으면 되겠다" — 자막을 넣는 사람만 찾으면 되는 것이라서).
+   관리자 페이지에는 늘 있다 — 만들어 둔 자막이 없거나 그 뒤에 고친 것이 있으면 누를 때 만들어서(읽어 둔 악보는 바로, 처음 읽는 악보는 한 곡에 1~5분) 받는다.
+   보내는 페이지에는 관리자가 받아 본 자막이 같이 올라와 있을 때만 생긴다 (C.subs). */
+if (hd && (C.subs || admin)) {
+  const a = document.createElement('a'), idle = () => { a.classList.remove('wait'); a.textContent = '자막 받기'; };
+  a.className = 'subget'; a.textContent = '자막 받기'; a.href = C.subs ? C.subs.href : '#';
+  if (C.subs) a.download = C.subs.name;
+  hd.appendChild(a);
+  if (admin) a.addEventListener('click', ev => {
+    ev.preventDefault();
+    if (a.classList.contains('wait')) return;
+    const J = r => r.json().catch(() => ({})).then(j => { if (!r.ok) throw new Error(j.detail || '자막을 만들지 못했어요.'); return j; });
+    const get = name => {      // 받는다 (받아 본 것으로 적힌다 → 다음에 공유 페이지를 올릴 때 자막도 같이 올라간다)
+      const x = document.createElement('a');
+      x.href = C.api + '/subs/file?got=1'; x.download = name; document.body.appendChild(x); x.click(); x.remove();
+      idle();
+    };
+    const watch = () => fetch(C.api).then(J).then(v => {
+      if (v.job && v.job.state === 'run') { a.textContent = `자막 만드는 중 ${v.job.pct || 0}%`; return new Promise(r => setTimeout(r, 1500)).then(watch); }
+      if (v.job && v.job.state === 'error') throw new Error(v.job.msg);
+      if (!v.subs || !v.subs.file) throw new Error('자막을 만들지 못했어요.');
+      get(v.subs.file);
+    });
+    a.classList.add('wait');
+    fetch(C.api).then(J).then(v => {
+      if (v.subs && v.subs.file && !v.subs.stale) return get(v.subs.file);
+      a.textContent = '자막 만드는 중';
+      return fetch(C.api + '/subs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(J).then(watch);
+    }).catch(e => { idle(); alert(e.message); });
+  });
+}
+
+if (!admin) return;
+
+/* ── 여기부터는 관리자만 ── 콘티 소개: 제목 아래의 짧은 글 (이 콘티를 왜 이렇게 짰는지 — 12-09 조엘님: "네가 임의로 짜주면, 내가 그걸 수정을 해보는 방향으로").
+   눌러서 고치고, 칸을 벗어나면 적어 둔다 (Esc 는 되돌리기). 비어 있으면 '초안 써 주기'가 보이고, 누르면 곡의 흐름을 보고 초안을 쓴다 (프로그램이 Claude 에게 맡긴다). */
+const note = $('#note'), mk = $('#mknote');
+if (note && mk) {
+  let keptNote = note.textContent.trim(), drafting = false;
+  const showMk = () => { mk.hidden = drafting || !!note.textContent.trim(); };
+  note.addEventListener('input', showMk);
+  note.addEventListener('keydown', ev => { if (ev.key === 'Escape') { note.textContent = keptNote; note.blur(); } });
+  note.addEventListener('blur', () => {
+    if (drafting) return;
+    const n = note.innerText.replace(/\n{3,}/g, '\n\n').trim().slice(0, 800);
+    note.textContent = n; showMk();
+    if (n !== keptNote) { keptNote = n; send({ note: n }); }
+  });
+  mk.addEventListener('click', () => {
+    const box = note.parentElement;
+    const done = (text, err) => {
+      drafting = false; box.classList.remove('wait'); note.contentEditable = 'plaintext-only'; note.textContent = keptNote = text; showMk();
+      if (err) alert(err);
+    };
+    const watch = () => fetch(C.api).then(r => r.json()).then(v => !v.noting ? done(v.note || '')
+      : v.noting.state === 'error' ? done('', v.noting.msg) : new Promise(r => setTimeout(r, 1500)).then(watch));
+    drafting = true; showMk(); box.classList.add('wait'); note.contentEditable = 'false'; note.textContent = '콘티 소개를 쓰는 중 (30초쯤 걸려요)';
+    fetch(C.api + '/note', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      .then(r => r.json().catch(() => ({})).then(j => { if (!r.ok) throw new Error(j.detail || '쓰지 못했어요.'); }))
+      .then(watch).catch(e => done('', e.message));
+  });
+}
+
+/* 유튜브 주소 바꾸기 (찬양 보관함 · 유튜브에서 찾은 후보에서 고르거나 주소를 직접 넣는다)
+   목록 아래의 '유튜브 주소 바꾸기'를 누르면 모든 곡의 후보가 펼쳐지고, 맨 아래 줄이 '취소 · 유튜브 저장'으로 바뀐다. 곡마다 고르면 그 곡의 '유튜브' 단추에
+   바로 걸려서 들어 볼 수 있고, '유튜브 저장'을 눌러야 한꺼번에 적힌다 (12-09 조엘님: "선택된 유튜브 음악을 한번에 저장할 수 있는 버튼이 가장 아래에").
+   '취소'는 켜기 전으로 되돌린다. 켜지 않고 하나만 여는 칸(흐린 '유튜브' · '메들리 영상 넣기')은 고르면 바로 적힌다. */
+const Y = C.ytc || {};
+const A = yk => $('a.res.yt[data-yk="' + yk + '"]');
+const boxOf = a => [...$$('form.yin')].find(f => f._a === a);
+let kept = null;      // 주소 바꾸기를 켰을 때의 영상들 {s1: id, g2: id} — 켜져 있는 동안만 있다
+const changed = () => kept ? Object.keys(kept).filter(k => A(k).dataset.vid !== kept[k]) : [];
+const bar = document.createElement('div');      // 맨 아래 줄 (주소 바꾸기 중에만 보인다)
+bar.className = 'ysave';
+bar.innerHTML = '<button type="button" class="no">취소</button><button type="button" class="ok">유튜브 저장</button>';
+const ok = bar.querySelector('.ok');
+const tally = () => { const n = changed().length; ok.textContent = n ? `유튜브 저장 (${n}개 바꿈)` : '유튜브 저장'; };
+const bad = inp => { inp.setCustomValidity('유튜브 주소가 아니에요'); inp.reportValidity(); inp.setCustomValidity(''); };
+
+function ytcList(a, box) {
+  const cands = Y[a.dataset.yk] || [];
+  if (!cands.length) return false;
+  const L = document.createElement('div');
+  L.className = 'ytc';
+  const fv = n => n >= 1e8 ? (n / 1e8).toFixed(1).replace('.0', '') + '억회' : n >= 1e4 ? Math.round(n / 1e4).toLocaleString() + '만회' : n.toLocaleString() + '회';
+  L.innerHTML = cands[0].web ? '' : '<p>찬양 보관함 (조회수 순)</p>';
+  cands.forEach((v, i) => {
+    if (v.web && (i === 0 || !cands[i - 1].web)) {      // 보관함에 없는 곡은 유튜브에서 찾은 영상을 이어서 보인다
+      const p = document.createElement('p');
+      p.textContent = '유튜브에서 찾은 영상 (조회수 순)';
+      if (i >= 5) p.className = 'more';
+      L.appendChild(p);
+    }
+    const o = document.createElement('button');
+    o.type = 'button'; o.dataset.id = v.id;
+    if (i >= 5) o.dataset.far = '1';      // 접어 두는 줄 (고른 것은 접지 않는다 — shown)
+    const t = document.createElement('span'), w = document.createElement('b'), sm = document.createElement('small'), im = document.createElement('img');
+    t.textContent = v.title; w.textContent = fv(v.views); sm.textContent = v.team + (v.exact ? '' : ' · 메들리');
+    im.src = 'https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg'; im.alt = ''; im.loading = 'lazy'; im.onerror = () => { im.style.visibility = 'hidden'; };
+    o.append(im, t, w, sm);
+    o.addEventListener('click', () => pick(a, v.id, box));
+    L.appendChild(o);
+  });
+  const mb = document.createElement('button');
+  mb.type = 'button'; mb.className = 'ytmore';
+  mb.addEventListener('click', () => { L.classList.toggle('all'); shown(box); });
+  L.appendChild(mb);
+  const p2 = document.createElement('p');
+  p2.textContent = '또는 유튜브 주소 직접 넣기';
+  L.appendChild(p2);
+  box.prepend(L);
+  return true;
+}
+function shown(box) {      // 칸을 지금 걸린 영상에 맞춘다: 그 후보에 테두리 · 접어 둔 줄 수 · 주소 칸
+  const vid = box._a.dataset.vid, L = box.querySelector('.ytc');
+  box.querySelector('input').value = vid ? 'https://youtu.be/' + vid : '';
+  if (!L) return;
+  L.querySelectorAll('button[data-id]').forEach(o => { o.className = o.dataset.id === vid ? 'on' : o.dataset.far ? 'more' : ''; });
+  const hid = L.querySelectorAll('button.more').length, mb = L.querySelector('.ytmore');
+  mb.style.display = hid ? '' : 'none';
+  mb.textContent = L.classList.contains('all') ? '접기' : '펼쳐보기 (' + hid + '개 더)';
+}
+/* 이어진 곡들에 같은 영상(그 곡들이 함께 든 메들리)을 골라도 합쳐 그리지 않는다 — 줄마다 '유튜브'가 있고 같은 영상이 걸린다
+   (12-09 에는 한 덩어리로 합쳐 유튜브 단추를 하나만 두었는데, 12-10 조엘님: "악보 옆 유튜브 해놓고. 같은 곡이 나와도 될 듯해"). 그래서 고른 뒤에 새로 그릴 것이 없다. */
+const redraw = () => {};
+
+function pick(a, id, box) {      // 후보를 골랐다 · 주소를 넣었다
+  setVid(a, id); refreshAll();
+  if (kept) { shown(box); tally(); }      // 주소 바꾸기 중: 걸어만 두고, 맨 아래 '유튜브 저장'으로 한꺼번에 적는다
+  else { send({ yt: { key: a.dataset.yk, vid: id } }).then(j => { if (j) redraw(); }); box.remove(); }
+}
+function openBox(host, a, hint) {      // host 아래에 그 영상을 고르는 칸을 연다 (이미 열려 있으면 닫는다)
+  let box = boxOf(a);
+  if (box) { box.remove(); return; }
+  box = document.createElement('form');
+  box.className = 'yin'; box._a = a;
+  box.innerHTML = `<input type="url" placeholder="${hint}" aria-label="유튜브 주소"><button type="submit">저장</button>`;
+  host.after(box);
+  const inp = box.querySelector('input'), list = ytcList(a, box);
+  shown(box);
+  if (!list && !kept) { inp.focus(); inp.select(); }
+  box.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const id = vidOf(inp.value);
+    if (!id) return bad(inp);
+    pick(a, id, box);
+  });
+}
+$$('button.ed').forEach(b => b.addEventListener('click', () => openBox(b.closest('.edrow') || b.closest('.ytrow'), A(b.dataset.yk), '유튜브 주소를 붙여 넣으세요')));
+/* 영상을 못 찾은 곡: 흐린 '유튜브'를 누르면 바로 주소를 넣는 칸이 열린다 (보내는 페이지에서는 흐린 채 눌리지 않는다) */
+$$('a.res.yt').forEach(a => a.addEventListener('click', ev => {
+  if (a.dataset.vid) return;
+  ev.preventDefault();
+  const box = boxOf(a), b = $('button.ed[data-yk="' + a.dataset.yk + '"]');
+  if (box) box.querySelector('input').focus(); else if (b) b.click();
+}));
+/* 합친 묶음에 메들리 영상 넣기 (없으면 곡마다의 유튜브가 그대로 보인다) */
+$$('button.addmed').forEach(b => b.addEventListener('click', () => openBox(b, b.closest('.grp').querySelector('.gyt a.res.yt'), '메들리 유튜브 주소를 붙여 넣으세요')));
+$$('.grp').forEach(g => {      // 보관함에 메들리 영상이 있으면 단추에 개수를 적는다
+  const n = (Y['g' + g.dataset.g] || []).length, b = g.querySelector('button.addmed');
+  if (b && n) b.textContent = '메들리 영상 넣기 · 보관함 ' + n + '개';
+});
+
+/* 주소 바꾸기를 켜고 끈다 — 켜면 모든 곡의 후보가 펼쳐지고 맨 아래 줄이 '취소 · 유튜브 저장'이 된다 */
+function edit(on) {
+  kept = on ? Object.fromEntries([...$$('a.res.yt[data-yk]')].map(a => [a.dataset.yk, a.dataset.vid])) : null;
+  document.body.classList.toggle('yedit', on);
+  $$('form.yin').forEach(f => f.remove());
+  tally();
+  if (!on) return;
+  $$('.edrow button.ed.sm').forEach(x => x.click());
+  const f = $('.card');
+  if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+bar.querySelector('.no').addEventListener('click', () => {      // 취소: 켜기 전의 영상으로 되돌린다
+  const ch = changed();
+  if (ch.length && !confirm('고른 영상을 저장하지 않고 닫을까요?')) return;
+  ch.forEach(k => setVid(A(k), kept[k]));
+  edit(false); refreshAll();
+});
+ok.addEventListener('click', () => {      // 유튜브 저장: 고른 것을 한꺼번에 적는다
+  for (const box of $$('form.yin')) {      // 주소 칸에 적어만 둔 것도 고른 것으로 친다
+    const inp = box.querySelector('input'), id = vidOf(inp.value);
+    if (box.offsetParent === null) continue;
+    if (inp.value.trim() && !id) { inp.scrollIntoView({ block: 'center' }); return bad(inp); }
+    if (id && id !== box._a.dataset.vid) setVid(box._a, id);
+  }
+  const rows = changed().map(k => ({ key: k, vid: A(k).dataset.vid }));
+  if (!rows.length) return edit(false);
+  ok.disabled = true;
+  send({ yt: rows }).then(j => { ok.disabled = false; if (j) { edit(false); refreshAll(); redraw(); } });      // 못 적었으면 고른 채로 둔다 (다시 누를 수 있게)
+});
+addEventListener('beforeunload', ev => { if (changed().length) { ev.preventDefault(); ev.returnValue = ''; } });      // 고르고 저장하지 않은 채 나가려 하면 묻는다
+
+/* 목록 아래의 글자 단추 줄 (관리자): 공유 · 악보 전체 보기 · 자막 받기.
+   공유는 아직 안 올린 콘티면 '공유 페이지 올리기'(올릴 때는 주소가 실제로 열릴 때까지 '올리는 중' — 열리는지는 프로그램이 확인한다),
+   올린 콘티면 그 자리에 'URL 복사하기' 하나다 (누르면 공유 페이지의 주소가 복사된다).
+   12-10 조엘님: "여기 URL 주소가 포함되면 좋겠다" → 주소를 그대로 적어 보였더니 "URL 복사하기 버튼이라고 말하면 좋겠다" · "고친 것 다시 올리기는 굳이 없어도 될 듯"
+   → 고친 뒤에 다시 올리는 것은 만드는 화면의 '팀원에게 보내기'에서 한다 (거기에 '고친 것이 아직 올라가지 않았어요'가 보인다). */
+let urlBtn = null;
+function showUrl(url) {
+  if (!url) return;
+  if (!urlBtn) {
+    urlBtn = tbtn('URL 복사하기', () => copy(urlBtn.dataset.url).then(() => { urlBtn.textContent = '복사했어요'; setTimeout(() => { urlBtn.textContent = 'URL 복사하기'; }, 2000); },
+      () => prompt('이 주소를 복사해 보내세요', urlBtn.dataset.url)));
+    urlBtn.id = 'purl';
+    tools.prepend(urlBtn);
+  }
+  urlBtn.dataset.url = url; urlBtn.title = url;
+}
+showUrl(C.url);
+if (C.ready && !C.url) { tools.prepend(shareBtn = tbtn('공유 페이지 올리기', publish)); shareBtn.id = 'share'; }
+// '유튜브 주소 바꾸기' 단추는 뺐다 (12-10 조엘님: "유튜브는 여기서(만드는 화면) 세팅을 하려고" · 이 단추를 짚으며 "이건 없애줘") — 영상은 만드는 화면에서 썸네일을 보고 고른다.
+// 그래서 주소 바꾸기 모드(edit · 메들리로 합치기 · 메들리 영상 넣기)는 지금 켤 길이 없다. 영상을 못 찾은 곡의 흐린 '유튜브'를 눌러 바로 넣는 것은 그대로 된다.
+const dock = $('.dock');
+if (dock) dock.appendChild(bar);
+function publish() {      // 처음 올리기: 다 올라가면 이 단추는 사라지고 그 자리에 'URL 복사하기'가 생긴다
+  shareBtn.disabled = true; shareBtn.classList.add('wait'); shareBtn.textContent = '올리는 중';
+  const watch = () => fetch(C.api).then(r => r.json()).then(v => {
+    if (v.job && v.job.state === 'run') { shareBtn.textContent = `올리는 중 ${v.job.pct || 0}%`; return new Promise(r => setTimeout(r, 1500)).then(watch); }
+    if (v.job && v.job.state === 'error') throw new Error(v.job.msg);
+    if (v.pub) { showUrl(v.pub); shareBtn.remove(); }
+  });
+  fetch(C.api + '/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+    .then(r => r.json().catch(() => ({})).then(j => { if (!r.ok) throw new Error(j.detail || '올리지 못했어요.'); }))
+    .then(watch).catch(e => alert(e.message))
+    .then(() => { shareBtn.disabled = false; shareBtn.classList.remove('wait'); shareBtn.textContent = '공유 페이지 올리기'; });
+}
+
+/* 지금 하는 중인 것(유튜브를 찾는 중 · 악보를 만드는 중)은 다 될 때까지 프로그램에 물어서, 되는 대로 그 자리에서 단추로 바꾼다
+   (12-09 조엘님: "회색 표시보다는 현재 로딩 중 그런 표시") — 못 찾은 것 · 없는 것만 흐리게 남는다. */
+const pend = new Set([...$$('a.res.yt.wait')].map(a => a.dataset.yk));
+function live(n) {
+  if (!pend.size && !$('.res.off.wait, .btn.wait')) return;
+  const again = ms => setTimeout(() => live(n + 1), ms);
+  fetch(C.api).then(r => r.ok ? r.json() : Promise.reject()).then(v => {
+    if (v.songs.length !== $$('section.song').length) return;      // 다른 창에서 곡을 고쳤다 — 이 페이지는 새로 열어야 맞는다
+    const run = !!v.job && v.job.state === 'run' && v.job.kind !== 'rec';      // 악보를 만드는 중 (올리는 중에도 만든다)
+    v.songs.forEach((s, i) => {
+      const yk = 's' + (i + 1), a = A(yk), el = $('#' + yk + ' .rs').firstElementChild;
+      Y[yk] = s.yts || Y[yk];
+      if (pend.has(yk) && (!s.ytwait || n > 80)) {      // 다 찾았다 (2분이 지나도 소식이 없으면 못 찾은 것으로 친다)
+        pend.delete(yk);
+        const id = s.yt || '', mine = a.dataset.vid !== (kept ? kept[yk] : '');      // mine = 그사이에 직접 고른 곡 — 건드리지 않는다
+        if (kept) kept[yk] = id;
+        if (!mine) {
+          setVid(a, id);
+          const box = boxOf(a);      // 열려 있는 칸에는 새로 찾은 후보를 보인다 (주소를 적는 중이 아니면)
+          if (box && document.activeElement !== box.querySelector('input')) { box.remove(); $('button.ed[data-yk="' + yk + '"]').click(); }
+        }
+      }
+      if (el.classList.contains('wait') && !run) {      // 악보를 다 만들었다 → '악보' 단추로 (못 받았으면 '악보 없음')
+        const x = document.createElement(s.img ? 'button' : 'span');
+        x.className = s.img ? 'res' : 'res off'; x.textContent = s.img ? '악보' : '악보 없음';
+        if (s.img) { x.dataset.img = s.img; x.dataset.t = s.key + ' ' + s.name; if (s.label) x.dataset.f = s.label; if (s.who) x.dataset.l = s.who; }
+        el.replaceWith(x);
+      }
+    });
+    const p = $('.btns a.p');
+    if (p && p.classList.contains('wait') && !run) {
+      p.classList.remove('wait');
+      if (v.made.pdf) { p.href = encodeURIComponent(v.made.pdf); p.download = v.names.pdf; }
+      else p.classList.add('none');
+    }
+    refreshAll(); tally();
+    if (!kept) redraw();      // 새로 찾은 영상이 옆 곡과 같은 영상이면 합쳐 그린다
+    again(1500);
+  }).catch(() => { if (n < 100) again(4000); });
+}
+live(0);
+})();
+</script></body></html>
